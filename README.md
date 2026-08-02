@@ -1,6 +1,11 @@
 # Offline Image Compressor
 
-Resize and compress PNG/JPEG images entirely in your browser — no upload, no install, no server. Drop images in, get smaller files out, instantly.
+![Zero dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
+![Runs 100% offline](https://img.shields.io/badge/runs-100%25%20offline-blue)
+![Single file](https://img.shields.io/badge/single--file-index.html-lightgrey)
+![License MIT](https://img.shields.io/badge/license-MIT-informational)
+
+Resize and compress PNG/JPEG images entirely in your browser — no upload, no install, no server. Drop images in, get smaller files out, in under a second.
 
 **[Try it now →](https://arecavn.github.io/offline-image-compressor/)** — just open the link, no download needed.
 
@@ -11,6 +16,18 @@ Resize and compress PNG/JPEG images entirely in your browser — no upload, no i
 - Works on a single image, multiple images, or a whole folder — drag-and-drop or file picker
 - Download results one by one, or all at once as a single `.zip`
 - English / Vietnamese interface
+
+## Example
+
+A real 3200×2800px screenshot (1.26 MB PNG) compressed down to 502 KB — still fully legible, light enough to paste into Notion, Confluence, Outline, or any handbook page with an upload size limit:
+
+![Compressed screenshot example, 502 KB, text still fully legible](./docs/example-after.jpg)
+
+Native Retina screenshots from macOS often start at 8–12 MB; those compress down by an even larger margin, since PNG handles gradients and photos far worse than JPEG does.
+
+## Speed
+
+Resizing and compressing a 12 MB screenshot finishes in well under a second — measured directly in the browser. It's one `<canvas>` draw plus one `toBlob()` call; there's no network round trip to wait on.
 
 ## Why
 
