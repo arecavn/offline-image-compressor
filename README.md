@@ -6,12 +6,13 @@
 ![Single file](https://img.shields.io/badge/single--file-index.html-lightgrey)
 ![Drag and drop](https://img.shields.io/badge/setup-drag%20%26%20drop-yellow)
 ![License MIT](https://img.shields.io/badge/license-MIT-informational)
+![Works on mobile](https://img.shields.io/badge/mobile-tested%20on%20Android-orange)
 
-Resize and compress PNG/JPEG images entirely in your browser — no upload, no install, no server.
+A free online image compressor: open the link, drop your images, done. Resize and compress PNG/JPEG entirely in your browser — no upload, no install, no server.
 
 > ⚡ **A 12 MB screenshot compresses to under 1 MB in well under a second** — measured in the browser, no upload, no wait.
 
-**[Try it now →](https://arecavn.github.io/offline-image-compressor/)** — just open the link, no download needed.
+**[Try it now →](https://arecavn.github.io/offline-image-compressor/)** — just open the link, no download needed. Works the same on desktop and mobile.
 
 ## What it does
 
@@ -32,6 +33,10 @@ Native Retina screenshots from macOS often start at 8–12 MB; those compress do
 ## Speed
 
 No queue, no upload progress bar, no server round trip to wait on — it's one `<canvas>` draw plus one `toBlob()` call, both native browser APIs. That's the entire reason it's fast: there's nothing else happening.
+
+## Mobile
+
+Tested on a Samsung Galaxy S23 in the default Samsung Internet browser — one tap to open, no lag picking or compressing images, output stays sharp. No app to install, nothing to update later.
 
 ## Why
 
