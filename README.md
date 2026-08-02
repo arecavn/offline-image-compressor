@@ -8,7 +8,7 @@
 ![License MIT](https://img.shields.io/badge/license-MIT-informational)
 ![Works on mobile](https://img.shields.io/badge/mobile-tested%20on%20Android-orange)
 
-A free online image compressor: open the link, drop your images, done. Resize and compress PNG/JPEG entirely in your browser — no upload, no install, no server.
+A free online image compressor that runs 100% offline: open the link, drop your images, done — everything happens locally in your browser, nothing is ever uploaded.
 
 > ⚡ **A 12 MB screenshot compresses to under 1 MB in well under a second** — measured in the browser, no upload, no wait.
 
