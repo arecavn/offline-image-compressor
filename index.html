@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Compressor — resize &amp; compress images offline</title>
+<style>
+  :root {
+    --bg: #070a16;
+    --panel: rgba(24, 29, 51, 0.72);
+    --panel-border: rgba(148, 163, 255, 0.18);
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #f3f5ff;
+    --muted: #aab2d8;
+    --accent: #7c9bff;
+    --accent-hover: #9db3ff;
+    --accent-glow: rgba(124, 155, 255, 0.35);
+    --ok: #4ade80;
+    --ok-bg: rgba(74, 222, 128, 0.1);
+    --ok-border: rgba(74, 222, 128, 0.4);
+    --ok-glow: rgba(74, 222, 128, 0.28);
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 40px 20px 60px;
+    position: relative;
+    min-height: 100vh;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 40% at 12% -5%, rgba(99, 102, 241, 0.30), transparent 60%),
+      radial-gradient(ellipse 55% 40% at 100% 15%, rgba(236, 72, 153, 0.18), transparent 55%),
+      radial-gradient(ellipse 60% 45% at 40% 105%, rgba(16, 185, 129, 0.16), transparent 55%),
+      radial-gradient(1.6px 1.6px at 8% 18%, rgba(255,255,255,.9), transparent 100%),
+      radial-gradient(1.2px 1.2px at 22% 62%, rgba(255,255,255,.7), transparent 100%),
+      radial-gradient(1.6px 1.6px at 35% 12%, rgba(255,255,255,.8), transparent 100%),
+      radial-gradient(1.2px 1.2px at 48% 80%, rgba(255,255,255,.6), transparent 100%),
+      radial-gradient(1.6px 1.6px at 60% 30%, rgba(255,255,255,.85), transparent 100%),
+      radial-gradient(1.2px 1.2px at 72% 55%, rgba(255,255,255,.6), transparent 100%),
+      radial-gradient(1.6px 1.6px at 84% 22%, rgba(255,255,255,.8), transparent 100%),
+      radial-gradient(1.2px 1.2px at 91% 70%, rgba(255,255,255,.65), transparent 100%),
+      radial-gradient(1.6px 1.6px at 15% 90%, rgba(255,255,255,.7), transparent 100%),
+      radial-gradient(1.2px 1.2px at 65% 92%, rgba(255,255,255,.55), transparent 100%);
+  }
+  .wrap { max-width: 880px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    background: linear-gradient(135deg, #7c9bff, #a78bfa);
+    box-shadow: 0 0 22px -2px var(--accent-glow);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand-icon svg { width: 19px; height: 19px; }
+  h1 { font-size: 21px; margin: 0; line-height: 1.2; color: #ffffff; }
+  .sub { color: var(--muted); font-size: 14px; margin: 10px 0 0; max-width: 620px; line-height: 1.5; }
+
+  .langtoggle {
+    display: inline-flex; border: 1px solid var(--panel-border); border-radius: 8px;
+    overflow: hidden; flex-shrink: 0; background: var(--panel); backdrop-filter: blur(8px);
+  }
+  .langtoggle button {
+    border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600;
+    padding: 7px 12px; cursor: pointer;
+  }
+  .langtoggle button + button { border-left: 1px solid var(--panel-border); }
+  .langtoggle button.active { background: var(--accent); color: #0b0f22; }
+
+  .privacy {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--ok-bg); border: 1px solid var(--ok-border); color: #86efac;
+    box-shadow: 0 0 28px -6px var(--ok-glow), inset 0 0 0 1px rgba(74, 222, 128, 0.06);
+    border-radius: var(--radius); padding: 13px 16px; margin: 20px 0 20px;
+    font-size: 14px; font-weight: 600;
+  }
+  .privacy svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; }
+  .privacy-note { font-weight: 400; font-size: 12px; color: #a7e3c2; opacity: .85; margin-top: 4px; line-height: 1.5; }
+
+  .dlnote { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 40px -18px rgba(0,0,0,0.6);
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
+  .field label { color: var(--muted); font-weight: 500; }
+  .field input[type="number"] {
+    width: 100px; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 7px; font-size: 14px; background: rgba(255,255,255,0.05); color: var(--text);
+  }
+  .field input[type="number"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .checkline { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text); }
+  .checkline input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+  .dropzone {
+    border: 2px dashed rgba(148, 163, 255, 0.3);
+    border-radius: var(--radius);
+    padding: 44px 20px;
+    text-align: center;
+    color: var(--muted);
+    background: rgba(255,255,255,0.02);
+    transition: border-color .15s, background .15s, box-shadow .15s;
+  }
+  .dropzone.drag { border-color: var(--accent); background: rgba(124,155,255,0.08); color: var(--accent-hover); box-shadow: 0 0 30px -6px var(--accent-glow); }
+  .dropzone svg { width: 30px; height: 30px; color: #7d86b8; margin-bottom: 10px; }
+  .dropzone.drag svg { color: var(--accent-hover); }
+  .dropzone strong { color: #ffffff; font-size: 15px; }
+  .drop-or { font-size: 12px; margin: 10px 0; color: #6f77a0; }
+  .btnrow { display: flex; gap: 10px; justify-content: center; margin-top: 4px; flex-wrap: wrap; }
+  button {
+    font-size: 13px; padding: 8px 14px; border-radius: 7px; border: 1px solid var(--panel-border);
+    background: rgba(255,255,255,0.06); color: var(--text); cursor: pointer; font-weight: 500;
+  }
+  button:hover { background: rgba(255,255,255,0.11); }
+  button.primary {
+    background: linear-gradient(135deg, #7c9bff, #6d8bff); border-color: transparent; color: #0b0f22; font-weight: 700;
+    box-shadow: 0 0 24px -6px var(--accent-glow);
+  }
+  button.primary:hover { background: linear-gradient(135deg, #93aeff, #7f9cff); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  input[type="file"] { display: none; }
+
+  .stats { display: flex; gap: 26px; font-size: 13px; color: var(--muted); margin: 2px 2px 14px; flex-wrap: wrap; }
+  .stats b { color: #ffffff; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; color: var(--text); }
+  th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
+  td.thumb img { width: 56px; height: 40px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); display: block; }
+  .fname { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+  .badge.png { background: rgba(124,155,255,0.16); color: #a9bcff; }
+  .badge.jpeg { background: rgba(251,191,36,0.16); color: var(--warn); }
+  .savepct { color: var(--ok); font-weight: 700; }
+  .warnrow { color: var(--danger); }
+  .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 26px 0; }
+
+  footer { text-align: center; color: #6f77a0; font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
+      </div>
+      <div>
+        <h1 data-i18n="title">Image Compressor</h1>
+      </div>
+    </div>
+    <div class="langtoggle">
+      <button type="button" id="langEn">EN</button>
+      <button type="button" id="langVi">VI</button>
+    </div>
+  </div>
+  <p class="sub" data-i18n="subtitle">Resize &amp; compress images right in your browser — no upload, no server, nothing to install. Drop images or a whole folder below.</p>
+
+  <div class="privacy">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+    <div>
+      <div data-i18n="privacy">Runs 100% offline in your browser — your images never leave your device.</div>
+      <div class="privacy-note" id="privacyNote"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="controls">
+      <div class="field">
+        <label for="maxWidth" data-i18n="widthLabel">Max width (px)</label>
+        <input type="number" id="maxWidth" value="1800" min="100" step="100">
+      </div>
+      <div class="field">
+        <label class="checkline"><input type="checkbox" id="useMaxSize" checked> <span data-i18n="maxSizeLabel">Limit file size (MB)</span></label>
+        <input type="number" id="maxSize" value="2" min="0.1" step="0.1">
+      </div>
+      <div class="field">
+        <button id="clearBtn" type="button" data-i18n="clearBtn">Clear all</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="dropzone" id="dropzone">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 9l5-5 5 5"/><path d="M12 4v13"/></svg>
+      <div><strong data-i18n="dropTitle">Drop images or a folder here</strong></div>
+      <div class="drop-or" data-i18n="or">or</div>
+      <div class="btnrow">
+        <button type="button" id="pickFilesBtn" data-i18n="pickFiles">Choose images</button>
+        <button type="button" id="pickFolderBtn" data-i18n="pickFolder">Choose folder</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/png,image/jpeg" multiple>
+      <input type="file" id="folderInput" webkitdirectory directory multiple>
+    </div>
+  </div>
+
+  <div class="panel" id="resultsPanel" style="display:none;">
+    <div class="stats" id="stats"></div>
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th data-i18n="thFile">File</th>
+          <th data-i18n="thBefore">Before</th>
+          <th data-i18n="thAfter">After</th>
+          <th data-i18n="thFormat">Format</th>
+          <th data-i18n="thSaved">Saved</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+    <div class="btnrow">
+      <button class="primary" id="downloadAllBtn" type="button" data-i18n="downloadAll">Download all</button>
+    </div>
+    <div class="dlnote" id="dlNote"></div>
+  </div>
+
+  <div class="empty" id="emptyState" data-i18n="empty">No images added yet.</div>
+
+  <footer>Image Compressor — single-file, no dependencies, works fully offline.</footer>
+</div>
+
+<script>
+const STR = {
+  en: {
+    title: "Image Compressor",
+    subtitle: "Resize &amp; compress images right in your browser — no upload, no server, nothing to install. Drop images or a whole folder below.",
+    privacy: "Runs 100% offline in your browser — your images never leave your device.",
+    privacyNoteLocal: "You're running this file locally on your own device (not loaded from a website) — your browser may still show its own file/folder access prompt, but that's a standard dialog for any site, not this page sending data anywhere.",
+    privacyNoteHosted: "This copy was loaded from {host} rather than opened as a local file — image processing still happens 100% in your browser, nothing is uploaded. But since the code came from a server, you're trusting {host} to serve the same unmodified script every time, same as any website.",
+    dlNote: "Downloads one zip file: {folder}.zip — unzip it to get all the images together.",
+    widthLabel: "Max width (px)",
+    maxSizeLabel: "Limit file size (MB)",
+    clearBtn: "Clear all",
+    dropTitle: "Drop images or a folder here",
+    or: "or",
+    pickFiles: "Choose images",
+    pickFolder: "Choose folder",
+    thFile: "File", thBefore: "Before", thAfter: "After", thFormat: "Format", thSaved: "Saved",
+    downloadOne: "Download",
+    downloadAll: "Download all (.zip)",
+    empty: "No images added yet.",
+    statCount: "Images", statBefore: "Total before", statAfter: "Total after", statSaved: "Saved",
+  },
+  vi: {
+    title: "Image Compressor",
+    subtitle: "Nén / resize ảnh ngay trong trình duyệt — không upload, không server, không cần cài gì. Kéo-thả ảnh hoặc cả thư mục vào bên dưới.",
+    privacy: "Chạy 100% offline trong trình duyệt của bạn — ảnh không rời khỏi máy.",
+    privacyNoteLocal: "Bạn đang mở file này trực tiếp trên máy mình (không phải tải từ 1 trang web) — trình duyệt có thể vẫn hỏi xác nhận truy cập file/thư mục, nhưng đó là hộp thoại mặc định cho mọi trang, không phải trang này gửi dữ liệu đi đâu cả.",
+    privacyNoteHosted: "Bản này đang được tải từ {host} thay vì mở file local — việc xử lý ảnh vẫn diễn ra 100% trong trình duyệt của bạn, không có gì được upload. Nhưng vì mã nguồn đến từ server, bạn đang tin tưởng {host} phục vụ đúng script không bị chỉnh sửa, giống như với bất kỳ trang web nào khác.",
+    dlNote: "Tải về 1 file zip duy nhất: {folder}.zip — giải nén ra sẽ có toàn bộ ảnh trong đó.",
+    widthLabel: "Chiều rộng tối đa (px)",
+    maxSizeLabel: "Giới hạn dung lượng (MB)",
+    clearBtn: "Xoá hết",
+    dropTitle: "Kéo-thả ảnh hoặc thư mục vào đây",
+    or: "hoặc",
+    pickFiles: "Chọn ảnh",
+    pickFolder: "Chọn thư mục",
+    thFile: "File", thBefore: "Trước", thAfter: "Sau", thFormat: "Định dạng", thSaved: "Giảm",
+    downloadOne: "Tải",
+    downloadAll: "Tải tất cả (.zip)",
+    empty: "Chưa có ảnh nào được thêm vào.",
+    statCount: "Số ảnh", statBefore: "Tổng trước", statAfter: "Tổng sau", statSaved: "Giảm",
+  }
+};
+
+let currentLang = 'en';
+try {
+  const saved = localStorage.getItem('imgcompress_lang');
+  if (saved === 'en' || saved === 'vi') currentLang = saved;
+} catch (e) {}
+
+function updatePrivacyNote() {
+  const t = STR[currentLang];
+  const isLocalFile = location.protocol === 'file:';
+  const host = location.hostname || location.host || location.protocol;
+  const text = isLocalFile ? t.privacyNoteLocal : t.privacyNoteHosted.replaceAll('{host}', host);
+  document.getElementById('privacyNote').textContent = text;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (STR[lang][key] !== undefined) el.innerHTML = STR[lang][key];
+  });
+  document.getElementById('langEn').classList.toggle('active', lang === 'en');
+  document.getElementById('langVi').classList.toggle('active', lang === 'vi');
+  try { localStorage.setItem('imgcompress_lang', lang); } catch (e) {}
+  updatePrivacyNote();
+  renderAllRows();
+  updateStats();
+  updateDownloadNote();
+}
+
+document.getElementById('langEn').addEventListener('click', () => setLang('en'));
+document.getElementById('langVi').addEventListener('click', () => setLang('vi'));
+
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const folderInput = document.getElementById('folderInput');
+const pickFilesBtn = document.getElementById('pickFilesBtn');
+const pickFolderBtn = document.getElementById('pickFolderBtn');
+const useMaxSize = document.getElementById('useMaxSize');
+const maxSizeInput = document.getElementById('maxSize');
+const maxWidthInput = document.getElementById('maxWidth');
+const resultsPanel = document.getElementById('resultsPanel');
+const resultsBody = document.getElementById('resultsBody');
+const statsEl = document.getElementById('stats');
+const emptyState = document.getElementById('emptyState');
+const clearBtn = document.getElementById('clearBtn');
+const downloadAllBtn = document.getElementById('downloadAllBtn');
+const dlNote = document.getElementById('dlNote');
+
+let results = [];
+let sourceFolderName = null;
+
+maxSizeInput.disabled = !useMaxSize.checked;
+useMaxSize.addEventListener('change', () => { maxSizeInput.disabled = !useMaxSize.checked; });
+pickFilesBtn.addEventListener('click', () => fileInput.click());
+pickFolderBtn.addEventListener('click', () => folderInput.click());
+fileInput.addEventListener('change', () => handleFiles(Array.from(fileInput.files)));
+folderInput.addEventListener('change', () => {
+  const files = Array.from(folderInput.files).filter(isImage);
+  if (files.length && files[0].webkitRelativePath) {
+    sourceFolderName = files[0].webkitRelativePath.split('/')[0];
+  }
+  handleFiles(files);
+});
+
+['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, e => {
+  e.preventDefault(); dropzone.classList.add('drag');
+}));
+['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, e => {
+  e.preventDefault(); dropzone.classList.remove('drag');
+}));
+
+dropzone.addEventListener('drop', async e => {
+  const items = e.dataTransfer.items;
+  let files = [];
+  if (items && items.length && items[0].webkitGetAsEntry) {
+    const entries = [];
+    for (const item of items) {
+      const entry = item.webkitGetAsEntry();
+      if (entry) entries.push(entry);
+    }
+    const topDir = entries.find(en => en.isDirectory);
+    if (topDir) sourceFolderName = topDir.name;
+    for (const entry of entries) await traverseEntry(entry, files);
+  } else {
+    files = Array.from(e.dataTransfer.files).filter(isImage);
+  }
+  handleFiles(files);
+});
+
+function isImage(f) { return /\.(png|jpe?g)$/i.test(f.name); }
+
+async function readAllEntries(reader) {
+  let all = [];
+  let batch;
+  do {
+    batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+    all = all.concat(batch);
+  } while (batch.length > 0);
+  return all;
+}
+
+async function traverseEntry(entry, out) {
+  if (entry.isFile) {
+    if (isImage({ name: entry.name })) {
+      const file = await new Promise((res, rej) => entry.file(res, rej));
+      out.push(file);
+    }
+  } else if (entry.isDirectory) {
+    const entries = await readAllEntries(entry.createReader());
+    for (const e of entries) await traverseEntry(e, out);
+  }
+}
+
+function fmtSize(bytes) {
+  if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  return Math.round(bytes / 1024) + ' KB';
+}
+
+function canvasToBlob(canvas, type, quality) {
+  return new Promise(resolve => canvas.toBlob(resolve, type, quality));
+}
+
+async function compressOne(file, maxWidth, maxSizeBytes) {
+  const bitmap = await createImageBitmap(file);
+  let w = bitmap.width, h = bitmap.height;
+  if (maxWidth > 0 && w > maxWidth) {
+    h = Math.round(h * (maxWidth / w));
+    w = maxWidth;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+
+  const isPng = /\.png$/i.test(file.name) || file.type === 'image/png';
+  let blob = await canvasToBlob(canvas, isPng ? 'image/png' : 'image/jpeg', 0.92);
+  let outName = file.name, format = isPng ? 'png' : 'jpeg', tooLarge = false;
+
+  if (maxSizeBytes > 0 && blob.size > maxSizeBytes) {
+    let q = 0.85;
+    let jb = await canvasToBlob(canvas, 'image/jpeg', q);
+    while (jb.size > maxSizeBytes && q > 0.3) {
+      q -= 0.1;
+      jb = await canvasToBlob(canvas, 'image/jpeg', q);
+    }
+    blob = jb;
+    format = 'jpeg (q' + Math.round(q * 100) + '%)';
+    outName = outName.replace(/\.(png|jpe?g)$/i, '') + '.jpg';
+    tooLarge = blob.size > maxSizeBytes;
+  }
+
+  return {
+    name: file.name, outName, blob, format,
+    before: file.size, after: blob.size,
+    thumb: URL.createObjectURL(blob), tooLarge
+  };
+}
+
+async function handleFiles(files) {
+  files = files.filter(isImage);
+  if (!files.length) return;
+  const maxWidth = parseInt(maxWidthInput.value, 10) || 0;
+  const maxSizeBytes = useMaxSize.checked ? Math.round(parseFloat(maxSizeInput.value) * 1024 * 1024) : 0;
+
+  for (const file of files) {
+    try {
+      const r = await compressOne(file, maxWidth, maxSizeBytes);
+      results.push(r);
+      renderRow(r);
+    } catch (err) {
+      console.error('Failed:', file.name, err);
+    }
+  }
+  updateStats();
+  updateDownloadNote();
+  emptyState.style.display = 'none';
+  resultsPanel.style.display = 'block';
+}
+
+function renderRow(r) {
+  const t = STR[currentLang];
+  const tr = document.createElement('tr');
+  if (r.tooLarge) tr.classList.add('warnrow');
+  const pct = r.before > 0 ? Math.round((1 - r.after / r.before) * 100) : 0;
+  const fmtClass = r.format.startsWith('png') ? 'png' : 'jpeg';
+  tr.innerHTML = `
+    <td class="thumb"><img src="${r.thumb}" alt=""></td>
+    <td class="fname" title="${r.outName}">${r.outName}${r.tooLarge ? ' ⚠️' : ''}</td>
+    <td>${fmtSize(r.before)}</td>
+    <td>${fmtSize(r.after)}</td>
+    <td><span class="badge ${fmtClass}">${r.format}</span></td>
+    <td class="savepct">${pct > 0 ? '-' + pct + '%' : '—'}</td>
+    <td><button type="button" class="dl">${t.downloadOne}</button></td>
+  `;
+  tr.querySelector('.dl').addEventListener('click', () => downloadOne(r));
+  resultsBody.appendChild(tr);
+}
+
+function renderAllRows() {
+  resultsBody.innerHTML = '';
+  results.forEach(renderRow);
+}
+
+function downloadOne(r) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(r.blob);
+  a.download = r.outName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function computeFolderName() {
+  return sourceFolderName ? (sourceFolderName + '-compressed') : 'compressed';
+}
+
+function updateDownloadNote() {
+  const t = STR[currentLang];
+  dlNote.textContent = results.length ? t.dlNote.replace('{folder}', computeFolderName()) : '';
+}
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(bytes) {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function dosDateTime(date) {
+  const time = ((date.getHours() & 0x1F) << 11) | ((date.getMinutes() & 0x3F) << 5) | ((date.getSeconds() >> 1) & 0x1F);
+  const dosDate = (((date.getFullYear() - 1980) & 0x7F) << 9) | (((date.getMonth() + 1) & 0xF) << 5) | (date.getDate() & 0x1F);
+  return { time, dosDate };
+}
+
+// No-compression (store) ZIP writer, pure JS, no dependencies -- images are
+// already compressed, and browsers won't reliably honor "folder/file" in the
+// download attribute (Chrome sanitizes the slash, Safari/Firefox ignore it),
+// so a single real zip is the only cross-browser way to hand back one file.
+async function createZipBlob(entries) {
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+  const { time, dosDate } = dosDateTime(new Date());
+  const usedNames = new Set();
+
+  for (const entry of entries) {
+    let name = entry.name;
+    let n = 1;
+    while (usedNames.has(name)) { name = entry.name.replace(/(\.[^.]+)?$/, `-${n++}$1`); }
+    usedNames.add(name);
+
+    const buf = new Uint8Array(await entry.blob.arrayBuffer());
+    const crc = crc32(buf);
+    const nameBytes = new TextEncoder().encode(name);
+
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0, true);
+    local.setUint16(8, 0, true);
+    local.setUint16(10, time, true);
+    local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, buf.length, true);
+    local.setUint32(22, buf.length, true);
+    local.setUint16(26, nameBytes.length, true);
+    local.setUint16(28, 0, true);
+    localParts.push(new Uint8Array(local.buffer), nameBytes, buf);
+
+    const central = new DataView(new ArrayBuffer(46));
+    central.setUint32(0, 0x02014b50, true);
+    central.setUint16(4, 20, true);
+    central.setUint16(6, 20, true);
+    central.setUint16(8, 0, true);
+    central.setUint16(10, 0, true);
+    central.setUint16(12, time, true);
+    central.setUint16(14, dosDate, true);
+    central.setUint32(16, crc, true);
+    central.setUint32(20, buf.length, true);
+    central.setUint32(24, buf.length, true);
+    central.setUint16(28, nameBytes.length, true);
+    central.setUint16(30, 0, true);
+    central.setUint16(32, 0, true);
+    central.setUint16(34, 0, true);
+    central.setUint16(36, 0, true);
+    central.setUint32(38, 0, true);
+    central.setUint32(42, offset, true);
+    centralParts.push(new Uint8Array(central.buffer), nameBytes);
+
+    offset += 30 + nameBytes.length + buf.length;
+  }
+
+  const centralStart = offset;
+  let centralSize = 0;
+  for (const p of centralParts) centralSize += p.length;
+
+  const eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0, 0x06054b50, true);
+  eocd.setUint16(4, 0, true);
+  eocd.setUint16(6, 0, true);
+  eocd.setUint16(8, entries.length, true);
+  eocd.setUint16(10, entries.length, true);
+  eocd.setUint32(12, centralSize, true);
+  eocd.setUint32(16, centralStart, true);
+  eocd.setUint16(20, 0, true);
+
+  return new Blob([...localParts, ...centralParts, new Uint8Array(eocd.buffer)], { type: 'application/zip' });
+}
+
+downloadAllBtn.addEventListener('click', async () => {
+  downloadAllBtn.disabled = true;
+  try {
+    const zipBlob = await createZipBlob(results.map(r => ({ name: r.outName, blob: r.blob })));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(zipBlob);
+    a.download = computeFolderName() + '.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } finally {
+    downloadAllBtn.disabled = false;
+  }
+});
+
+clearBtn.addEventListener('click', () => {
+  results = [];
+  sourceFolderName = null;
+  resultsBody.innerHTML = '';
+  resultsPanel.style.display = 'none';
+  emptyState.style.display = 'block';
+  fileInput.value = '';
+  folderInput.value = '';
+  updateDownloadNote();
+});
+
+function updateStats() {
+  const t = STR[currentLang];
+  if (!results.length) { statsEl.innerHTML = ''; return; }
+  const totalBefore = results.reduce((s, r) => s + r.before, 0);
+  const totalAfter = results.reduce((s, r) => s + r.after, 0);
+  const pct = totalBefore > 0 ? Math.round((1 - totalAfter / totalBefore) * 100) : 0;
+  statsEl.innerHTML = `
+    <div>${t.statCount}: <b>${results.length}</b></div>
+    <div>${t.statBefore}: <b>${fmtSize(totalBefore)}</b></div>
+    <div>${t.statAfter}: <b>${fmtSize(totalAfter)}</b></div>
+    <div>${t.statSaved}: <b class="savepct">${pct}%</b></div>
+  `;
+}
+
+setLang(currentLang);
+</script>
+</body>
+</html>
