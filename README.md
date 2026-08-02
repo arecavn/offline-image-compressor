@@ -2,10 +2,14 @@
 
 ![Zero dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
 ![Runs 100% offline](https://img.shields.io/badge/runs-100%25%20offline-blue)
+![No tracking](https://img.shields.io/badge/tracking-none-success)
 ![Single file](https://img.shields.io/badge/single--file-index.html-lightgrey)
+![Drag and drop](https://img.shields.io/badge/setup-drag%20%26%20drop-yellow)
 ![License MIT](https://img.shields.io/badge/license-MIT-informational)
 
-Resize and compress PNG/JPEG images entirely in your browser — no upload, no install, no server. Drop images in, get smaller files out, in under a second.
+Resize and compress PNG/JPEG images entirely in your browser — no upload, no install, no server.
+
+> ⚡ **A 12 MB screenshot compresses to under 1 MB in well under a second** — measured in the browser, no upload, no wait.
 
 **[Try it now →](https://arecavn.github.io/offline-image-compressor/)** — just open the link, no download needed.
 
@@ -27,7 +31,7 @@ Native Retina screenshots from macOS often start at 8–12 MB; those compress do
 
 ## Speed
 
-Resizing and compressing a 12 MB screenshot finishes in well under a second — measured directly in the browser. It's one `<canvas>` draw plus one `toBlob()` call; there's no network round trip to wait on.
+No queue, no upload progress bar, no server round trip to wait on — it's one `<canvas>` draw plus one `toBlob()` call, both native browser APIs. That's the entire reason it's fast: there's nothing else happening.
 
 ## Why
 
