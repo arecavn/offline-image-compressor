@@ -70,16 +70,13 @@
   h1 { font-size: 21px; margin: 0; line-height: 1.2; color: #ffffff; }
   .sub { color: var(--muted); font-size: 14px; margin: 10px 0 0; max-width: 620px; line-height: 1.5; }
 
-  .langtoggle {
-    display: inline-flex; border: 1px solid var(--panel-border); border-radius: 8px;
-    overflow: hidden; flex-shrink: 0; background: var(--panel); backdrop-filter: blur(8px);
+  .langselect {
+    border: 1px solid var(--panel-border); border-radius: 8px;
+    background: var(--panel); backdrop-filter: blur(8px); color: var(--text);
+    font-size: 12px; font-weight: 600; padding: 7px 10px; cursor: pointer; flex-shrink: 0;
   }
-  .langtoggle button {
-    border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600;
-    padding: 7px 12px; cursor: pointer;
-  }
-  .langtoggle button + button { border-left: 1px solid var(--panel-border); }
-  .langtoggle button.active { background: var(--accent); color: #0b0f22; }
+  .langselect:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .langselect option { background: #12172b; color: var(--text); }
 
   .privacy {
     display: flex; align-items: flex-start; gap: 10px;
@@ -170,10 +167,18 @@
         <h1 data-i18n="title">Image Compressor</h1>
       </div>
     </div>
-    <div class="langtoggle">
-      <button type="button" id="langEn">EN</button>
-      <button type="button" id="langVi">VI</button>
-    </div>
+    <select id="langSelect" class="langselect">
+      <option value="en">English</option>
+      <option value="vi">Tiếng Việt</option>
+      <option value="zh">中文</option>
+      <option value="ja">日本語</option>
+      <option value="ko">한국어</option>
+      <option value="es">Español</option>
+      <option value="pt">Português</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="ru">Русский</option>
+    </select>
   </div>
   <p class="sub" data-i18n="subtitle">Resize &amp; compress images right in your browser — no upload, no server, nothing to install. Drop images or a whole folder below.</p>
 
@@ -283,13 +288,176 @@ const STR = {
     downloadAll: "Tải tất cả (.zip)",
     empty: "Chưa có ảnh nào được thêm vào.",
     statCount: "Số ảnh", statBefore: "Tổng trước", statAfter: "Tổng sau", statSaved: "Giảm",
+  },
+  zh: {
+    title: "图片压缩工具",
+    subtitle: "直接在浏览器中调整大小并压缩图片——无需上传，无需服务器，无需安装。将图片或整个文件夹拖放到下方。",
+    privacy: "完全离线运行于浏览器中——您的图片永远不会离开您的设备。",
+    privacyNoteLocal: "您正在本地设备上直接运行此文件（并非从网站加载）——浏览器仍可能弹出文件/文件夹访问提示，但这是任何网站都会显示的标准对话框，并非本页面在发送数据。",
+    privacyNoteHosted: "此副本是从 {host} 加载的，而不是本地文件——图片处理仍然100%在您的浏览器中完成，不会上传任何内容。但由于代码来自服务器，您是在信任 {host} 每次都提供相同、未被修改的脚本，这与访问任何网站一样。",
+    dlNote: "下载一个压缩包：{folder}.zip——解压后即可获得所有图片。",
+    widthLabel: "最大宽度（像素）",
+    maxSizeLabel: "限制文件大小（MB）",
+    clearBtn: "清空",
+    dropTitle: "将图片或文件夹拖放到此处",
+    or: "或",
+    pickFiles: "选择图片",
+    pickFolder: "选择文件夹",
+    thFile: "文件", thBefore: "压缩前", thAfter: "压缩后", thFormat: "格式", thSaved: "节省",
+    downloadOne: "下载",
+    downloadAll: "全部下载（.zip）",
+    empty: "尚未添加任何图片。",
+    statCount: "图片数量", statBefore: "压缩前总大小", statAfter: "压缩后总大小", statSaved: "节省",
+  },
+  ja: {
+    title: "画像コンプレッサー",
+    subtitle: "ブラウザ内で画像のリサイズ・圧縮ができます——アップロード不要、サーバー不要、インストール不要。画像またはフォルダごと下にドロップしてください。",
+    privacy: "ブラウザ内で完全オフラインで動作します——画像がデバイスから外に出ることはありません。",
+    privacyNoteLocal: "このファイルはお使いのデバイス上でローカルに実行されています（ウェブサイトから読み込まれたものではありません）——ブラウザがファイル/フォルダへのアクセス許可を求めることがありますが、これはどのサイトでも表示される標準的なダイアログであり、このページがデータを送信しているわけではありません。",
+    privacyNoteHosted: "このコピーはローカルファイルとしてではなく {host} から読み込まれました——画像処理は引き続き100%ブラウザ内で行われ、何もアップロードされません。ただしコードがサーバーから提供されているため、{host} が毎回同じ改変されていないスクリプトを配信していると信頼していることになります。これはどのウェブサイトでも同様です。",
+    dlNote: "1つのzipファイルをダウンロードします：{folder}.zip——解凍するとすべての画像がまとめて入っています。",
+    widthLabel: "最大幅（px）",
+    maxSizeLabel: "ファイルサイズを制限（MB）",
+    clearBtn: "すべてクリア",
+    dropTitle: "画像またはフォルダをここにドロップ",
+    or: "または",
+    pickFiles: "画像を選択",
+    pickFolder: "フォルダを選択",
+    thFile: "ファイル", thBefore: "圧縮前", thAfter: "圧縮後", thFormat: "形式", thSaved: "削減率",
+    downloadOne: "ダウンロード",
+    downloadAll: "すべてダウンロード（.zip）",
+    empty: "まだ画像が追加されていません。",
+    statCount: "画像数", statBefore: "合計（圧縮前）", statAfter: "合計（圧縮後）", statSaved: "削減率",
+  },
+  ko: {
+    title: "이미지 압축기",
+    subtitle: "브라우저에서 바로 이미지 크기 조정 및 압축——업로드 불필요, 서버 불필요, 설치 불필요. 이미지나 폴더 전체를 아래에 드래그하세요.",
+    privacy: "브라우저에서 100% 오프라인으로 실행됩니다——이미지가 기기 밖으로 나가지 않습니다.",
+    privacyNoteLocal: "이 파일을 웹사이트가 아닌 사용자의 기기에서 직접 실행하고 있습니다——브라우저가 파일/폴더 접근 권한을 물어볼 수 있지만, 이는 모든 사이트에서 나타나는 표준 대화상자이며 이 페이지가 데이터를 전송하는 것이 아닙니다.",
+    privacyNoteHosted: "이 사본은 로컬 파일이 아닌 {host}에서 로드되었습니다——이미지 처리는 여전히 100% 브라우저에서 이루어지며 아무것도 업로드되지 않습니다. 다만 코드가 서버에서 제공되므로, {host}가 매번 동일하고 수정되지 않은 스크립트를 제공한다고 신뢰하는 셈입니다. 이는 다른 모든 웹사이트와 마찬가지입니다.",
+    dlNote: "zip 파일 하나를 다운로드합니다: {folder}.zip——압축을 풀면 모든 이미지를 한 번에 확인할 수 있습니다.",
+    widthLabel: "최대 너비 (px)",
+    maxSizeLabel: "파일 크기 제한 (MB)",
+    clearBtn: "모두 지우기",
+    dropTitle: "이미지나 폴더를 여기에 드롭하세요",
+    or: "또는",
+    pickFiles: "이미지 선택",
+    pickFolder: "폴더 선택",
+    thFile: "파일", thBefore: "이전", thAfter: "이후", thFormat: "형식", thSaved: "절감률",
+    downloadOne: "다운로드",
+    downloadAll: "전체 다운로드 (.zip)",
+    empty: "아직 추가된 이미지가 없습니다.",
+    statCount: "이미지 수", statBefore: "총 용량(이전)", statAfter: "총 용량(이후)", statSaved: "절감률",
+  },
+  es: {
+    title: "Compresor de imágenes",
+    subtitle: "Redimensiona y comprime imágenes directamente en tu navegador — sin subir archivos, sin servidor, sin instalar nada. Suelta imágenes o una carpeta completa abajo.",
+    privacy: "Funciona 100% sin conexión en tu navegador — tus imágenes nunca salen de tu dispositivo.",
+    privacyNoteLocal: "Estás ejecutando este archivo localmente en tu propio dispositivo (no se cargó desde un sitio web) — tu navegador puede mostrar igualmente su propio aviso de acceso a archivos/carpetas, pero es un cuadro de diálogo estándar de cualquier sitio, no esta página enviando datos.",
+    privacyNoteHosted: "Esta copia se cargó desde {host} en lugar de abrirse como archivo local — el procesamiento de imágenes sigue ocurriendo 100% en tu navegador, no se sube nada. Pero como el código proviene de un servidor, estás confiando en que {host} sirva siempre el mismo script sin modificar, igual que con cualquier sitio web.",
+    dlNote: "Descarga un único archivo zip: {folder}.zip — descomprímelo para obtener todas las imágenes juntas.",
+    widthLabel: "Ancho máximo (px)",
+    maxSizeLabel: "Limitar tamaño de archivo (MB)",
+    clearBtn: "Borrar todo",
+    dropTitle: "Suelta imágenes o una carpeta aquí",
+    or: "o",
+    pickFiles: "Elegir imágenes",
+    pickFolder: "Elegir carpeta",
+    thFile: "Archivo", thBefore: "Antes", thAfter: "Después", thFormat: "Formato", thSaved: "Ahorro",
+    downloadOne: "Descargar",
+    downloadAll: "Descargar todo (.zip)",
+    empty: "Aún no se han añadido imágenes.",
+    statCount: "Imágenes", statBefore: "Total antes", statAfter: "Total después", statSaved: "Ahorro",
+  },
+  pt: {
+    title: "Compressor de imagens",
+    subtitle: "Redimensione e comprima imagens diretamente no seu navegador — sem upload, sem servidor, nada para instalar. Solte imagens ou uma pasta inteira abaixo.",
+    privacy: "Funciona 100% offline no seu navegador — suas imagens nunca saem do seu dispositivo.",
+    privacyNoteLocal: "Você está executando este arquivo localmente no seu próprio dispositivo (não carregado de um site) — seu navegador ainda pode exibir seu próprio aviso de acesso a arquivos/pastas, mas isso é uma caixa de diálogo padrão de qualquer site, não esta página enviando dados.",
+    privacyNoteHosted: "Esta cópia foi carregada de {host} em vez de aberta como um arquivo local — o processamento de imagens continua 100% no seu navegador, nada é enviado. Mas como o código veio de um servidor, você está confiando que {host} sirva sempre o mesmo script sem modificações, assim como em qualquer site.",
+    dlNote: "Baixa um único arquivo zip: {folder}.zip — descompacte para obter todas as imagens juntas.",
+    widthLabel: "Largura máxima (px)",
+    maxSizeLabel: "Limitar tamanho do arquivo (MB)",
+    clearBtn: "Limpar tudo",
+    dropTitle: "Solte imagens ou uma pasta aqui",
+    or: "ou",
+    pickFiles: "Escolher imagens",
+    pickFolder: "Escolher pasta",
+    thFile: "Arquivo", thBefore: "Antes", thAfter: "Depois", thFormat: "Formato", thSaved: "Redução",
+    downloadOne: "Baixar",
+    downloadAll: "Baixar tudo (.zip)",
+    empty: "Nenhuma imagem adicionada ainda.",
+    statCount: "Imagens", statBefore: "Total antes", statAfter: "Total depois", statSaved: "Redução",
+  },
+  fr: {
+    title: "Compresseur d'images",
+    subtitle: "Redimensionnez et compressez des images directement dans votre navigateur — sans envoi, sans serveur, rien à installer. Déposez des images ou un dossier entier ci-dessous.",
+    privacy: "Fonctionne 100% hors ligne dans votre navigateur — vos images ne quittent jamais votre appareil.",
+    privacyNoteLocal: "Vous exécutez ce fichier localement sur votre propre appareil (pas chargé depuis un site web) — votre navigateur peut quand même afficher sa propre demande d'accès aux fichiers/dossiers, mais c'est une boîte de dialogue standard pour n'importe quel site, pas cette page qui envoie des données.",
+    privacyNoteHosted: "Cette copie a été chargée depuis {host} plutôt qu'ouverte comme fichier local — le traitement des images se fait toujours à 100% dans votre navigateur, rien n'est envoyé. Mais comme le code provient d'un serveur, vous faites confiance à {host} pour servir toujours le même script non modifié, comme avec n'importe quel site web.",
+    dlNote: "Télécharge un seul fichier zip : {folder}.zip — décompressez-le pour obtenir toutes les images ensemble.",
+    widthLabel: "Largeur maximale (px)",
+    maxSizeLabel: "Limiter la taille du fichier (Mo)",
+    clearBtn: "Tout effacer",
+    dropTitle: "Déposez des images ou un dossier ici",
+    or: "ou",
+    pickFiles: "Choisir des images",
+    pickFolder: "Choisir un dossier",
+    thFile: "Fichier", thBefore: "Avant", thAfter: "Après", thFormat: "Format", thSaved: "Gain",
+    downloadOne: "Télécharger",
+    downloadAll: "Tout télécharger (.zip)",
+    empty: "Aucune image ajoutée pour le moment.",
+    statCount: "Images", statBefore: "Total avant", statAfter: "Total après", statSaved: "Gain",
+  },
+  de: {
+    title: "Bildkompressor",
+    subtitle: "Bilder direkt im Browser verkleinern und komprimieren — kein Upload, kein Server, keine Installation. Bilder oder einen ganzen Ordner unten ablegen.",
+    privacy: "Läuft zu 100% offline in deinem Browser — deine Bilder verlassen niemals dein Gerät.",
+    privacyNoteLocal: "Du führst diese Datei lokal auf deinem eigenen Gerät aus (nicht von einer Website geladen) — dein Browser kann trotzdem seine eigene Datei-/Ordnerzugriffsabfrage anzeigen, das ist aber ein Standarddialog für jede Website, nicht diese Seite, die Daten sendet.",
+    privacyNoteHosted: "Diese Kopie wurde von {host} geladen statt als lokale Datei geöffnet — die Bildverarbeitung läuft weiterhin zu 100% in deinem Browser, es wird nichts hochgeladen. Da der Code aber von einem Server stammt, vertraust du darauf, dass {host} jedes Mal dasselbe unveränderte Skript ausliefert, genau wie bei jeder anderen Website.",
+    dlNote: "Lädt eine einzige Zip-Datei herunter: {folder}.zip — entpacke sie, um alle Bilder zusammen zu erhalten.",
+    widthLabel: "Maximale Breite (px)",
+    maxSizeLabel: "Dateigröße begrenzen (MB)",
+    clearBtn: "Alles löschen",
+    dropTitle: "Bilder oder einen Ordner hier ablegen",
+    or: "oder",
+    pickFiles: "Bilder auswählen",
+    pickFolder: "Ordner auswählen",
+    thFile: "Datei", thBefore: "Vorher", thAfter: "Nachher", thFormat: "Format", thSaved: "Ersparnis",
+    downloadOne: "Herunterladen",
+    downloadAll: "Alle herunterladen (.zip)",
+    empty: "Noch keine Bilder hinzugefügt.",
+    statCount: "Bilder", statBefore: "Gesamt vorher", statAfter: "Gesamt nachher", statSaved: "Ersparnis",
+  },
+  ru: {
+    title: "Компрессор изображений",
+    subtitle: "Изменяйте размер и сжимайте изображения прямо в браузере — без загрузки на сервер, без сервера, без установки. Перетащите изображения или целую папку ниже.",
+    privacy: "Работает на 100% офлайн в вашем браузере — ваши изображения никогда не покидают ваше устройство.",
+    privacyNoteLocal: "Вы запускаете этот файл локально на своём устройстве (он не загружен с сайта) — браузер всё равно может показать собственный запрос на доступ к файлам/папкам, но это стандартное диалоговое окно для любого сайта, а не отправка данных этой страницей.",
+    privacyNoteHosted: "Эта копия загружена с {host}, а не открыта как локальный файл — обработка изображений по-прежнему на 100% происходит в вашем браузере, ничего не отправляется. Но поскольку код получен с сервера, вы доверяете {host} каждый раз отдавать один и тот же неизменённый скрипт, как и на любом другом сайте.",
+    dlNote: "Скачивается один zip-файл: {folder}.zip — распакуйте его, чтобы получить все изображения вместе.",
+    widthLabel: "Максимальная ширина (px)",
+    maxSizeLabel: "Ограничить размер файла (МБ)",
+    clearBtn: "Очистить всё",
+    dropTitle: "Перетащите изображения или папку сюда",
+    or: "или",
+    pickFiles: "Выбрать изображения",
+    pickFolder: "Выбрать папку",
+    thFile: "Файл", thBefore: "До", thAfter: "После", thFormat: "Формат", thSaved: "Экономия",
+    downloadOne: "Скачать",
+    downloadAll: "Скачать всё (.zip)",
+    empty: "Изображения ещё не добавлены.",
+    statCount: "Изображений", statBefore: "Всего до", statAfter: "Всего после", statSaved: "Экономия",
   }
 };
+
+const LANGS = ['en', 'vi', 'zh', 'ja', 'ko', 'es', 'pt', 'fr', 'de', 'ru'];
+const langSelect = document.getElementById('langSelect');
 
 let currentLang = 'en';
 try {
   const saved = localStorage.getItem('imgcompress_lang');
-  if (saved === 'en' || saved === 'vi') currentLang = saved;
+  if (LANGS.includes(saved)) currentLang = saved;
 } catch (e) {}
 
 function updatePrivacyNote() {
@@ -307,8 +475,7 @@ function setLang(lang) {
     const key = el.getAttribute('data-i18n');
     if (STR[lang][key] !== undefined) el.innerHTML = STR[lang][key];
   });
-  document.getElementById('langEn').classList.toggle('active', lang === 'en');
-  document.getElementById('langVi').classList.toggle('active', lang === 'vi');
+  langSelect.value = lang;
   try { localStorage.setItem('imgcompress_lang', lang); } catch (e) {}
   updatePrivacyNote();
   renderAllRows();
@@ -316,8 +483,7 @@ function setLang(lang) {
   updateDownloadNote();
 }
 
-document.getElementById('langEn').addEventListener('click', () => setLang('en'));
-document.getElementById('langVi').addEventListener('click', () => setLang('vi'));
+langSelect.addEventListener('change', () => setLang(langSelect.value));
 
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('fileInput');
