@@ -140,7 +140,8 @@
 
   .stats { display: flex; gap: 26px; font-size: 13px; color: var(--muted); margin: 2px 2px 14px; flex-wrap: wrap; }
   .stats b { color: #ffffff; }
-  table { width: 100%; border-collapse: collapse; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 480px; }
   th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; color: var(--text); }
   th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
   td.thumb img { width: 56px; height: 40px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); display: block; }
@@ -222,6 +223,7 @@
 
   <div class="panel" id="resultsPanel" style="display:none;">
     <div class="stats" id="stats"></div>
+    <div class="tablewrap">
     <table>
       <thead>
         <tr>
@@ -236,6 +238,7 @@
       </thead>
       <tbody id="resultsBody"></tbody>
     </table>
+    </div>
     <div class="btnrow">
       <button class="primary" id="downloadAllBtn" type="button" data-i18n="downloadAll">Download all</button>
     </div>
