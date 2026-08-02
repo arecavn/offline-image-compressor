@@ -19,7 +19,7 @@ Resize and compress PNG/JPEG images entirely in your browser — no upload, no i
 - Compress to a target file size (e.g. under 2MB) — automatically switches to JPEG and lowers quality step by step until it fits
 - Works on a single image, multiple images, or a whole folder — drag-and-drop or file picker
 - Download results one by one, or all at once as a single `.zip`
-- English / Vietnamese interface
+- 10 languages: English, Tiếng Việt, 中文, 日本語, 한국어, Español, Português, Français, Deutsch, Русский
 
 ## Example
 
